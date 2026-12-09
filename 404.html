@@ -1,1 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>S̶T̶O̶P̶ ̶R̶E̶A̶D̶I̶N̶G̶ STOP READING</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
 
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    background: #000;
+    cursor: crosshair;
+    font-family: 'Courier New', monospace;
+  }
+
+  /* ---------- BACKDROP: BLOOD WALLS ---------- */
+  .wall {
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 50% 0%, #200000 0%, transparent 60%),
+      radial-gradient(ellipse at 20% 100%, #1a0000 0%, transparent 50%),
+      radial-gradient(ellipse at 85% 70%, #230303 0%, transparent 45%),
+      #050505;
+    animation: wallpulse 6s ease-in-out infinite;
+  }
+  @keyframes wallpulse {
+    0%,100% { filter: brightness(1); }
+    50% { filter: brightness(1.45); }
+  }
+
+  .fog {
+    position: fixed;
+    width: 200vw; height: 200vh;
+    top: -50vh; left: -50vw;
+    background:
+      radial-gradient(ellipse at 30% 60%, rgba(60,10,10,.4) 0%, transparent 60%),
+      radial-gradient(ellipse at 70% 30%, rgba(40,25,20,.3) 0%, transparent 55%);
+    pointer-events: none;
+    animation: drift 25s linear infinite alternate;
+  }
+  @keyframes drift {
+    from { transform: translate(-3%, -2%) scale(1); }
+    to   { transform: translate(3%, 2%) scale(1.15); }
+  }
+
+  .vignette {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at center, transparent 30%, rgba(0,0,0,.94) 100%);
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .scanlines {
+    position: fixed;
+    inset: 0;
+    z-index: 9;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0,0,0,.25) 0px,
+      rgba(0,0,0,.25) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    mix-blend-mode: multiply;
+  }
+
+  /* ---------- BLOOD DRIP TITLE ---------- */
+  .center {
+    position: fixed;
+    top: 44%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    z-index: 5;
+    width: 92%;
+  }
+
+  h1.glitch {
+    color: #b30000;
+    font-size: clamp(2rem, 7vw, 5.2rem);
+    letter-spacing: .25em;
+    font-weight: bold;
+    text-transform: uppercase;
+    animation: flicker 3.2s infinite;
+    position: relative;
+    text-shadow: 0 0 18px rgba(179,0,0,.9), 0 0 60px rgba(120,0,0,.5);
+  }
+  h1.glitch::before, h1.glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    left: 0; right: 0;
+    overflow: hidden;
+  }
+  h1.glitch::before { color: #ff1a1a; animation: shift-a 2.4s infinite linear alternate-reverse; }
+  h1.glitch::after  { color: #550000; animation: shift-b 1.7s infinite linear alternate-reverse; }
+
+  @keyframes shift-a {
+    0%, 90%, 100% { transform: none; clip-path: inset(0 0 0 0); opacity: 0; }
+    92% { transform: translate(-7px, 2px); clip-path: inset(8% 0 57% 0); opacity: .95; }
+    95% { transform: translate(6px, -2px); clip-path: inset(62% 0 4% 0); opacity: .95; }
+  }
+  @keyframes shift-b {
+    0%, 88%, 100% { transform: none; opacity: 0; }
+    90% { transform: translate(5px, -3px); opacity: .8; }
+    96% { transform: translate(-6px, 3px); opacity: .8; }
+  }
+  @keyframes flicker {
+    0%, 100% { opacity: 1; }
+    41% { opacity: 1; } 42% { opacity: .25; } 43% { opacity: 1; }
+    71% { opacity: 1; } 72% { opacity: .1; } 73% { opacity: .9; }
+    74% { opacity: .3; } 75% { opacity: 1; }
+  }
+
+  /* blood drips hanging off the title */
+  .drip-container { position: relative; display: inline-block; }
+  .drip {
+    position: absolute;
+    top: 92%;
+    width: 6px;
+    background: linear-gradient(#8b0000, #3d0000);
+    border-radius: 0 0 6px 6px;
+    animation: grow 7s ease-in infinite;
+    filter: drop-shadow(0 0 6px rgba(139,0,0,.6));
+  }
+  .drip::after {
+    content: '';
+    position: absolute;
+    bottom: -7px; left: -2px;
+    width: 10px; height: 10px;
+    background: #8b0000;
+    border-radius: 50%;
+  }
+  .drip:nth-child(1) { left: 12%; height: 0;  animation-delay: .5s; }
+  .drip:nth-child(2) { left: 33%; height: 0;  animation-delay: 2.2s; }
+  .drip:nth-child(3) { left: 55%; height: 0;  animation-delay: 1.2s; }
+  .drip:nth-child(4) { left: 76%; height: 0;  animation-delay: 3.4s; }
+  .drip:nth-child(5) { left: 90%; height: 0;  animation-delay: 4.8s; }
+  @keyframes grow {
+    0%   { height: 0; }
+    60%  { height: 45px; }
+    80%  { height: 58px; }
+    100% { height: 0; }
+  }
+
+  /* ---------- WARNING TEXT ---------- */
+  .warning {
+    margin-top: 1.6rem;
+    color: #9a9a9a;
+    font-size: clamp(.85rem, 2.2vw, 1.2rem);
+    letter-spacing: .12em;
+    line-height: 2;
+    animation: fadein 4s ease forwards, trembling 6s infinite;
+  }
+  .warning b { color: #d40000; }
+  .warning .type { white-space: pre-wrap; min-height: 6em; }
+
+  @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes trembling {
+    0%, 97%, 100% { transform: none; }
+    98% { transform: translateX(1px); }
+    99% { transform: translateX(-1px); }
+  }
+
+  /* ---------- COUNTDOWN ---------- */
+  #countdown-wrap {
+    position: fixed;
+    top: 8%;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    z-index: 6;
+    opacity: 0;
+    animation: fadein 3s ease 2.5s forwards;
+  }
+  #countdown-label {
+    color: #7a1010;
+    font-size: .8rem;
+    letter-spacing: .4em;
+    text-transform: uppercase;
+  }
+  #countdown {
+    color: #d40000;
+    font-size: clamp(2.2rem, 6vw, 4rem);
+    font-weight: bold;
+    letter-spacing: .15em;
+    text-shadow: 0 0 24px rgba(212,0,0,.7);
+    font-variant-numeric: tabular-nums;
+  }
+  #countdown.dire {
+    color: #ff0000;
+    animation: heartbeatscale .5s ease infinite;
+    text-shadow: 0 0 40px rgba(255,0,0,.95);
+  }
+  @keyframes heartbeatscale {
+    0%,100% { transform: scale(1); }
+    30% { transform: scale(1.18); }
+    60% { transform: scale(.98); }
+  }
+
+  /* ---------- EYES ---------- */
+  .eyes {
+    position: fixed;
+    top: 16%;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 34px;
+    z-index: 4;
+    opacity: .07;
+    transition: opacity 3s;
+  }
+  .eye {
+    width: 54px; height: 27px;
+    background: #000;
+    border-radius: 50%;
+    border: 2px solid rgba(140,0,0,.7);
+    position: relative;
+    overflow: hidden;
+  }
+  .pupil {
+    width: 12px; height: 12px;
+    background: #cc0000;
+    border-radius: 50%;
+    position: absolute;
+    top: 7px; left: 21px;
+    box-shadow: 0 0 14px #cc0000;
+  }
+
+  /* ---------- WHISPERS ---------- */
+  .whisper {
+    position: fixed;
+    color: rgba(170,0,0,.55);
+    font-size: .85rem;
+    letter-spacing: .3em;
+    white-space: nowrap;
+    opacity: 0;
+    z-index: 6;
+    pointer-events: none;
+    animation: whisper 7s ease forwards;
+  }
+  @keyframes whisper {
+    0%   { opacity: 0; filter: blur(4px); }
+    20%  { opacity: .95; filter: blur(0); }
+    80%  { opacity: .6; }
+    100% { opacity: 0; filter: blur(6px); }
+  }
+
+  /* ---------- FULL-SCREEN JUMP SCARE ---------- */
+  #jumpscare {
+    position: fixed;
+    inset: 0;
+    background: #000;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+  }
+  #jumpscare.active { animation: scare .55s steps(2) forwards; pointer-events: all; }
+  @keyframes scare {
+    0% { opacity: 0; }
+    5% { opacity: 1; background: #fff; }
+    10% { background: #000; }
+    30% { background: #7a0000; }
+    50% { background: #fff; }
+    100% { opacity: 1; background: #000; }
+  }
+
+  #scare-face {
+    font-size: clamp(10rem, 45vw, 34rem);
+    color: #ff0000;
+    filter: invert(0) contrast(3);
+    transform: scale(0);
+    line-height: 1;
+  }
+  #jumpscare.active #scare-face { animation: facepop .55s cubic-bezier(.1,4,.4,1) forwards; }
+  @keyframes facepop {
+    0% { transform: scale(0) rotate(0deg); }
+    60% { transform: scale(1.35) rotate(-6deg); }
+    100% { transform: scale(1.1) rotate(2deg); }
+  }
+  #scare-text {
+    position: absolute;
+    bottom: 12%;
+    width: 100%;
+    text-align: center;
+    color: #fff;
+    font-size: clamp(1.2rem, 4vw, 2.6rem);
+    letter-spacing: .5em;
+    text-transform: uppercase;
+    animation: stroketxt .3s steps(1) infinite;
+  }
+  @keyframes stroketxt {
+    0%,49% { opacity: 1; }
+    50%,100% { opacity: 0; }
+  }
+
+  /* ---------- SHAKE ---------- */
+  body.shake { animation: shake .5s linear infinite; }
+  @keyframes shake {
+    0%,100% { transform: none; }
+    20% { transform: translate(-10px, 5px); }
+    40% { transform: translate(9px, -6px); }
+    60% { transform: translate(-7px, -7px); }
+    80% { transform: translate(8px, 6px); }
+  }
+
+  /* ---------- RUN BUTTON ---------- */
+  #run-btn {
+    position: fixed;
+    bottom: 20%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: transparent;
+    color: #b30000;
+    border: 1px solid #b30000;
+    padding: .7rem 2.4rem;
+    font-family: inherit;
+    font-size: 1rem;
+    letter-spacing: .25em;
+    text-transform: uppercase;
+    cursor: pointer;
+    z-index: 20;
+    opacity: 0;
+    animation: fadein 3s ease 2s forwards;
+    transition: left .35s ease, bottom .35s ease;
+  }
+  #run-btn:hover { background: rgba(179,0,0,.15); box-shadow: 0 0 20px rgba(179,0,0,.4); }
+
+  /* ---------- FINAL MESSAGE (after countdown) ---------- */
+  #final-msg {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: #000;
+    color: #b30000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    letter-spacing: .3em;
+    font-size: clamp(1.2rem, 4vw, 2.4rem);
+    line-height: 2.4;
+    padding: 2rem;
+    text-shadow: 0 0 30px rgba(179,0,0,.8);
+  }
+  #final-msg.show { display: flex; animation: fadein 2.5s ease forwards; }
+  #final-msg .sub { font-size: .9rem; color: #5a1010; letter-spacing: .2em; margin-top: 1rem; }
+
+  /* ---------- EMAIL ---------- */
+  #email {
+    position: fixed;
+    bottom: 6px;
+    right: 8px;
+    color: rgb(109, 184, 103); /* rgba(255,255,255,.18); */
+    font-size: 9px;
+    letter-spacing: 1px;
+    z-index: 110;
+    text-decoration: none;
+    user-select: none;
+  }
+  #email:hover { color: rgba(179,0,0,.5); }
+</style>
+</head>
+<body>
+
+  <div class="wall"></div>
+  <div class="fog"></div>
+  <div class="scanlines"></div>
+  <div class="vignette"></div>
+
+  <div id="countdown-wrap">
+    <div id="countdown-label">it reaches you in</div>
+    <div id="countdown">66</div>
+  </div>
+
+  <div class="eyes" id="eyes">
+    <div class="eye"><div class="pupil"></div></div>
+    <div class="eye"><div class="pupil"></div></div>
+  </div>
+
+  <div class="center">
+    <div class="drip-container">
+      <h1 class="glitch" data-text="YOU SHOULD NOT BE HERE">You Should Not<br>Be Here</h1>
+      <div class="drip"></div>
+      <div class="drip"></div>
+      <div class="drip"></div>
+      <div class="drip"></div>
+      <div class="drip"></div>
+    </div>
+    <div class="warning">
+      <span class="type" id="typed"></span><br>
+      <b id="leave-line" style="display:none">T U R N &nbsp; B A C K &nbsp; N O W</b>
+    </div>
+  </div>
+
+  <button id="run-btn">Leave</button>
+
+  <div id="jumpscare">
+    <div id="scare-face">(⌐■_■)</div>
+    <div id="scare-text">S̶T̶O̶P̶ STOP LOOKING</div>
+  </div>
+
+  <div id="final-msg">
+    <div>TIME'S UP.</div>
+    <div>NOW IT KNOWS WHERE YOU LIVE.</div>
+    <div class="sub">…but you can still close the tab. probably.</div>
+  </div>
+
+  <a id="email" href="mailto:nobody@sujoysarkar.me">nobody@sujoysarkar.me</a>
+
+<script>
+  // ---------- Typed warning ----------
+  const msg =
+    "you shouldn't have visited this site...\n" +
+    "we saw you arrive. we counted your footsteps.\n" +
+    "the door closed behind you the moment you clicked.\n" +
+    "you have until the counter stops. then we come collect.";
+  const typed = document.getElementById('typed');
+  let i = 0;
+  (function type() {
+    if (i < msg.length) {
+      typed.textContent += msg[i++];
+      setTimeout(type, 45 + Math.random() * 80);
+    } else {
+      document.getElementById('leave-line').style.display = 'inline-block';
+    }
+  })();
+
+  // ---------- Eyes follow cursor ----------
+  const eyes = document.querySelectorAll('.pupil');
+  document.addEventListener('mousemove', e => {
+    eyes.forEach(p => {
+      const r = p.parentElement.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2);
+      const dy = e.clientY - (r.top + r.height / 2);
+      const d = Math.min(Math.hypot(dx, dy) / 40, 8);
+      const ang = Math.atan2(dy, dx);
+      p.style.transform = `translate(${Math.cos(ang)*d}px, ${Math.sin(ang)*d}px)`;
+    });
+  });
+
+  // ---------- Whispers ----------
+  const whispers = [
+    "it sees you", "don't blink", "behind you...",
+    "still here?", "closer...", "66 seconds wasn't a joke",
+    "check your window", "we never left", "stay... stay..."
+  ];
+  function spawnWhisper() {
+    const w = document.createElement('div');
+    w.className = 'whisper';
+    w.textContent = whispers[Math.floor(Math.random() * whispers.length)];
+    w.style.top  = (12 + Math.random() * 70) + '%';
+    w.style.left = (5  + Math.random() * 60) + '%';
+    document.body.appendChild(w);
+    setTimeout(() => w.remove(), 7000);
+    setTimeout(spawnWhisper, 3000 + Math.random() * 5000);
+  }
+  setTimeout(spawnWhisper, 4000);
+
+  // ---------- Audio engine ----------
+  let actx, master;
+  function audioCtx() {
+    if (!actx) {
+      actx = new (window.AudioContext || window.webkitAudioContext)();
+      master = actx.createGain(); master.gain.value = 0.5;
+      master.connect(actx.destination);
+    }
+    return actx;
+  }
+
+  function screamNoise() {
+    try {
+      const c = audioCtx();
+      const buffer = c.createBuffer(1, c.sampleRate * 0.7, c.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let j = 0; j < data.length; j++)
+        data[j] = (Math.random()*2-1) * Math.pow(1 - j/data.length, 1.5);
+      const src = c.createBufferSource(); src.buffer = buffer;
+      const gain = c.createGain(); gain.gain.value = 0.6;
+      src.connect(gain).connect(master);
+      src.start();
+      // rising shriek
+      const osc = c.createOscillator(); const og = c.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(600, c.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(2400, c.currentTime + 0.6);
+      og.gain.setValueAtTime(0.15, c.currentTime);
+      og.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.7);
+      osc.connect(og).connect(master);
+      osc.start(); osc.stop(c.currentTime + 0.7);
+    } catch (e) {}
+  }
+
+  // heartbeat that beats faster as countdown drops
+  let heartbeatTimer = null, bpm = 55;
+  function beatOnce() {
+    try {
+      const c = audioCtx();
+      const osc = c.createOscillator(), g = c.createGain();
+      osc.type = 'sine'; osc.frequency.value = 55;
+      g.gain.setValueAtTime(0.4, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.18);
+      osc.connect(g).connect(master);
+      osc.start(); osc.stop(c.currentTime + 0.2);
+      // second "dum"
+      const osc2 = c.createOscillator(), g2 = c.createGain();
+      osc2.type = 'sine'; osc2.frequency.value = 50;
+      g2.gain.setValueAtTime(0.25, c.currentTime + 0.22);
+      g2.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.38);
+      osc2.connect(g2).connect(master);
+      osc2.start(c.currentTime + 0.22); osc2.stop(c.currentTime + 0.4);
+    } catch (e) {}
+  }
+  function loopHeartbeat() {
+    beatOnce();
+    const delay = 60000 / bpm;
+    heartbeatTimer = setTimeout(loopHeartbeat, delay);
+  }
+  function speedHeartbeat() { bpm = Math.min(bpm + 6, 170); }
+
+  // ambient drone starts on first interaction
+  document.addEventListener('click', function startDrone() {
+    try {
+      const c = audioCtx();
+      const osc = c.createOscillator(), gain = c.createGain();
+      osc.frequency.value = 36; gain.gain.value = 0.07;
+      const lfo = c.createOscillator(), lfoG = c.createGain();
+      lfo.frequency.value = 0.11; lfoG.gain.value = 9;
+      lfo.connect(lfoG).connect(osc.frequency);
+      osc.connect(gain).connect(master);
+      osc.start(); lfo.start();
+      loopHeartbeat(); // heartbeat joins the drone
+    } catch (e) {}
+  }, { once: true });
+
+  // ---------- Full-screen jump scare ----------
+  const jumpscareEl = document.getElementById('jumpscare');
+  function bigScare() {
+    jumpscareEl.classList.add('active');
+    document.body.classList.add('shake');
+    screamNoise();
+    setTimeout(() => { jumpscareEl.classList.remove('active'); }, 1200);
+    setTimeout(() => document.body.classList.remove('shake'), 1000);
+  }
+  function miniFlash() {
+    // small red blink without full scare
+    document.body.classList.add('shake');
+    setTimeout(() => document.body.classList.remove('shake'), 500);
+  }
+
+  // random mini shakes occasionally
+  function randomShake() {
+    miniFlash();
+    playClick();
+    setTimeout(randomShake, 8000 + Math.random() * 12000);
+  }
+  function playClick() {
+    try {
+      const c = audioCtx();
+      const osc = c.createOscillator(), g = c.createGain();
+      osc.type = 'square'; osc.frequency.value = 90 + Math.random() * 60;
+      g.gain.setValueAtTime(0.08, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.1);
+      osc.connect(g).connect(master);
+      osc.start(); osc.stop(c.currentTime + 0.12);
+    } catch (e) {}
+  }
+  setTimeout(randomShake, 7000);
+
+  // early warning scare
+  setTimeout(bigScare, 10000);
+
+  // ---------- Countdown to doom ----------
+  let remaining = 66;
+  const cdEl = document.getElementById('countdown');
+  const interval = setInterval(() => {
+    remaining--;
+    cdEl.textContent = String(remaining).padStart(2, '0');
+
+    // escalate
+    if (remaining <= 40 && remaining % 2 === 0) speedHeartbeat();
+    if (remaining === 30) { cdEl.classList.add('dire'); spawnWhisper(); }
+    if (remaining === 30 || remaining === 15 || remaining === 5) bigScare();
+    if (remaining <= 10 && remaining > 0) cdEl.style.transform = `rotate(${(Math.random()-0.5)*12}deg)`;
+
+    if (remaining <= 0) {
+      clearInterval(interval);
+      // GRAND FINALE
+      bigScare();
+      setTimeout(() => {
+        document.getElementById('final-msg').classList.add('show');
+        document.body.classList.remove('shake');
+      }, 1300);
+    }
+  }, 1000);
+
+  // ---------- Runaway button ----------
+  const btn = document.getElementById('run-btn');
+  btn.addEventListener('mouseenter', () => {
+    btn.style.left = (15 + Math.random() * 70) + '%';
+    btn.style.bottom = (10 + Math.random() * 65) + '%';
+    btn.textContent = ['No escape', 'Too late', 'Stay', 'It followed you',
+      'Stop trying'][Math.floor(Math.random() * 5)];
+  });
+  btn.addEventListener('click', () => {
+    document.title = "IT'S TOO LATE";
+    bigScare();
+  });
+
+  // ---------- Corrupting title ----------
+  const titles = ["D0 N0T E N T E R", "Y0U 4RE ST1LL H3RE", "1T SEES Y0U",
+                   "6̶6̶ S̶E̶C̶O̶N̶D̶S̶", "D0 N0T E N T E R"];
+  setInterval(() => {
+    document.title = titles[Math.floor(Math.random() * titles.length)];
+  }, 4000);
+</script>
+</body>
+</html>
